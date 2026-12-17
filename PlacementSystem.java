@@ -1,3 +1,5 @@
+package my_java_project;
+
 /*
 Placement System for Warehouses
 Ethan Oh, Baron Yuan
@@ -8,6 +10,10 @@ Greedy-based heuristic considered by box density and floor area
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+
+import javax.swing.Box;
+
+import courierManagementSystem.ReceivingSystem;
 
 public class PlacementSystem {
     private ArrayList<Warehouse> warehouses;
@@ -162,5 +168,120 @@ public class PlacementSystem {
             }
         }
         return null;
+    }
+    public String addBox(int warehouseID, String boxID, String typeName, int weight) {
+    	Warehouse warehouse = findWarehouse(warehouseID);
+    	
+    	if (warehouse == null) {
+    		return "Warehouse could not be found";
+    	}
+    	if (!receiving.inputBox(boxID, typeName, weight)) {
+    		return "Not able to add box. Please check the box information.";
+    	}
+    	Box box = receiving.getBoxes().get(receiving.getBoxes().size()-1);
+    	receiving.addBox(box, warehouseID);
+    	return null;
+    }
+    public String addTruck(int warehouseID, String truckID, int length, int width, int height, int maxWeight) {
+    	Warehouse warehouse = findWarehouse(warehouseID);
+    	if (warehouse == null) {
+    		return "Warehouse could not be found";
+    	}
+    	if (! receiving.inputTruck(length, width, maxWeight, height, truckID)) {
+    		return "Not able to add truck. Please check the truck information";
+    	}
+    	Truck truck = receiving.getTrucks().get(receiving.getTrucks().size() - 1);
+        receiving.addTruck(truck, warehouseID);
+        return null;
+    }
+    /**
+     * moves box to another warehouse
+     */
+    public String moveBoxToWarehouse(String boxID, int warehouseID) {
+    	Warehouse destination = findWarehouse (warehouseID);
+    	if (destination == null) {
+    		return "Destination warehouse could not be found";
+    		
+    	}
+    	Box box = null;
+    	boolean found = false;
+    	for (Box b : receiving.getBoxes() ) {
+    		if (b.getId().equals(boxID)) {
+    			box = b;
+    			found = true;
+    		}
+    	}
+    	if (! found) {
+    		return "Box not found.";
+    	}
+    	if (box.getInTruck()!= null) {
+    		box.getInTruck().removeBox(box);
+    	}
+    	//remove box from all warehouses
+    	for (Warehouse warehouse : warehouses) {
+    		warehouse.boxes.remove(box);
+    	}
+    	destination.boxes.add(box);
+    	return null;
+    }
+    public String moveBoxToTruck(String boxID, String truckID) {
+    	Box box = null;
+    	boolean found = false;
+    	for (Box b : receiving.getBoxes()) {
+    		if (b.getId().equals(boxID)) {
+    			box = b;
+    			found = true;
+    		}
+    	}
+    	if (box == null) {
+    		return "Box not found";
+    	}
+    	if (!found) {
+    		return "Box not found";
+    	}
+    	Truck destination = findTruck(truckID);
+    	if (destination == null) {
+    		return "Truck not found";
+    	}
+    	if (!box.getShippable()) {
+    		return "this box cannot be shipped";
+    	}
+    	if (box.getInTruck()==destination) {
+    		return "Box is already in this truck";
+    	}
+    	for (Warehouse warehouse : warehouses) {
+    		warehouse.boxes.remove(box);
+    	}
+    	destination.addBox(box);
+    	return null;
+    }
+    public String removeBox(String boxID) {
+    	Box box = null;
+    	boolean found = false;
+    	for (Box b : receiving.getBoxes()) {
+    		if (b.getId().equals(boxID)) {
+    			box = b;
+    			found = true;
+    		}
+    	}
+    	if (box == null) {
+    		return "box not found";
+    	}
+    	receiving.removeBox(box);
+    	return null;
+    }
+    public String removeTruck (String truckID) {
+    	Truck truck = findTruck(truckID);
+    	if (truck == null) {
+    		return "Truck not found";
+    	}
+    	if (!truck.getBoxes().isEmpty()) {
+    		return "Please remove all boxes from this truck first";
+    	}
+    	receiving.removeTruck(truck);
+    	return null;
+    }
+    public String getBoxTypeName(BoxType type) {
+    	return receiving.getTypeName(type);
     }
 }
