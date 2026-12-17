@@ -1,3 +1,5 @@
+package my_java_project;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -94,7 +96,7 @@ public class ViewPanel extends JPanel {
 
     public void refreshBoxTypeCombo() {
         addBoxType.removeAllItems();
-        for (BoxType t : display.getPlacement().getBoxTypes()) addBoxType.addItem(t.id());
+        for (BoxType t : display.getPlacement().getBoxTypes()) addBoxType.addItem(display.getPlacement().getBoxTypeName(t));
     }
 
     private static <T extends JComponent> T flat(T c) {
